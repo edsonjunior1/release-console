@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+
+test('a service selected in releases is highlighted in health and survives a reload', async ({ page }) => {
+  await page.goto('/');
+  const releases = page.getByTestId('releases');
+  const current = page.getByTestId('health').locator('[aria-current]');
+
+  await releases.getByRole('button', { name: 'payments', exact: true }).click();
+
+  await expect(page).toHaveURL(/\?service=payments$/);
+  await expect(releases.getByRole('button', { name: /checkout/ })).toHaveCount(1); // the filter chip only
+  await expect(current).toContainText('payments');
+
+  await page.reload();
+  await expect(current).toContainText('payments');
+
+  await page.goBack();
+  await expect(current).toHaveCount(0);
+});
+
+test('releases keeps working when health is unavailable', async ({ page }) => {
+  await page.route('http://localhost:8102/**', (route) => route.abort());
+  await page.goto('/');
+
+  await expect(page.getByRole('alert')).toContainText('Service health is unavailable');
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+
+  const releases = page.getByTestId('releases');
+  await releases.getByRole('button', { name: 'payments', exact: true }).click();
+  await releases.getByRole('button', { name: /payments 2\.8\.0/ }).click();
+  await expect(releases.getByText('Partial refunds API')).toBeVisible();
+});
