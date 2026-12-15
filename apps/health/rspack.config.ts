@@ -1,4 +1,6 @@
 import { defineConfig } from '@rspack/cli';
+import type { Configuration } from '@rspack/core';
+import { withZephyr } from 'zephyr-rspack-plugin';
 import { rspack } from '@rspack/core';
 import { ModuleFederationPlugin } from '@module-federation/enhanced/rspack';
 import { NxReadySignalPlugin } from '@nx/rspack/ready-signal';
@@ -20,9 +22,9 @@ const LOCAL_ORIGIN =
 // Read mode from the rspack CLI arg (`--mode=development|production`) so the
 // config works the same on Windows + POSIX without depending on a shell
 // `NODE_ENV=...` prefix.
-export default defineConfig((_env, argv) => {
+export default defineConfig(async (_env, argv) => {
   const isDev = argv.mode !== 'production';
-  return {
+  const config: Configuration = {
     context: __dirname,
     entry: { main: './src/index.ts' },
     output: {
@@ -76,9 +78,16 @@ export default defineConfig((_env, argv) => {
         exposes: {
           './App': './src/App.tsx',
         },
-        shared: ['react', 'react-dom'],
+        shared: {
+          react: { singleton: true, requiredVersion: '^19.0.0' },
+          'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
+        },
+        dts: false,
       }),
       new NxReadySignalPlugin(),
     ].filter(Boolean),
   };
+
+  // Only production builds publish to Zephyr.
+  return isDev ? config : withZephyr()(config);
 });

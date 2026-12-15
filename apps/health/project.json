@@ -22,7 +22,10 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "rspack build --mode=production",
-        "cwd": "apps/health"
+        "cwd": "apps/health",
+        "env": {
+          "ZE_FAIL_BUILD": "true"
+        }
       }
     }
   }

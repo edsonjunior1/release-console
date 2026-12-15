@@ -22,7 +22,10 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "rspack build --mode=production",
-        "cwd": "apps/releases"
+        "cwd": "apps/releases",
+        "env": {
+          "ZE_FAIL_BUILD": "true"
+        }
       }
     }
   }

@@ -1,5 +1,4 @@
-import { Component, Suspense, type ReactNode } from 'react';
-import { lazyProvider } from './mf';
+import { Component, Suspense, lazy, type ReactNode } from 'react';
 
 // ProviderBoundary catches the lazy() rejection that fires when a provider's
 // remoteEntry.js can't be fetched (provider not running, network error,
@@ -33,8 +32,8 @@ class ProviderBoundary extends Component<
   }
 }
 
-const ProviderReleases = lazyProvider('releases', 'App');
-const ProviderHealth = lazyProvider('health', 'App');
+const ProviderReleases = lazy(() => import('releases/App'));
+const ProviderHealth = lazy(() => import('health/App'));
 
 export function App() {
   return (

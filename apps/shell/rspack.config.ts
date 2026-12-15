@@ -1,4 +1,6 @@
 import { defineConfig } from '@rspack/cli';
+import type { Configuration } from '@rspack/core';
+import { withZephyr } from 'zephyr-rspack-plugin';
 import { rspack } from '@rspack/core';
 import { ModuleFederationPlugin } from '@module-federation/enhanced/rspack';
 import { NxReadySignalPlugin } from '@nx/rspack/ready-signal';
@@ -17,9 +19,9 @@ const NAME = 'shell';
 // Read mode from the rspack CLI arg (`--mode=development|production`) so the
 // config works the same on Windows + POSIX without depending on a shell
 // `NODE_ENV=...` prefix.
-export default defineConfig((_env, argv) => {
+export default defineConfig(async (_env, argv) => {
   const isDev = argv.mode !== 'production';
-  return {
+  const config: Configuration = {
     context: __dirname,
     entry: { main: './src/index.ts' },
     output: {
@@ -55,11 +57,21 @@ export default defineConfig((_env, argv) => {
       new rspack.HtmlRspackPlugin({ template: './index.html' }),
       new ModuleFederationPlugin({
         name: NAME,
-        // No build-time `remotes:` block - registered at runtime in
-        // src/mf.ts at module load time.
-        shared: ['react', 'react-dom'],
+        // Dev URLs. Zephyr replaces them in published builds.
+        remotes: {
+          releases: 'releases@http://localhost:8101/remoteEntry.js',
+          health: 'health@http://localhost:8102/remoteEntry.js',
+        },
+        shared: {
+          react: { singleton: true, requiredVersion: '^19.0.0' },
+          'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
+        },
+        dts: false,
       }),
       new NxReadySignalPlugin(),
     ].filter(Boolean),
   };
+
+  // Only production builds publish to Zephyr.
+  return isDev ? config : withZephyr()(config);
 });

@@ -22,5 +22,9 @@
     "@types/react-dom": "^19.0.0",
     "react-refresh": "~0.14.0",
     "typescript": "~6.0.3"
+  },
+  "zephyr:dependencies": {
+    "releases": "workspace:*",
+    "health": "workspace:*"
   }
 }
