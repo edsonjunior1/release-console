@@ -5,6 +5,7 @@ import { rspack } from '@rspack/core';
 import { ModuleFederationPlugin } from '@module-federation/enhanced/rspack';
 import { NxReadySignalPlugin } from '@nx/rspack/ready-signal';
 import { ReactRefreshRspackPlugin } from '@rspack/plugin-react-refresh';
+import { execSync } from 'node:child_process';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +16,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = 8102;
 const NAME = 'health';
+// Shown in the UI so it is visible which build of each app is loaded.
+const BUILD_SHA = execSync('git rev-parse --short HEAD', { cwd: __dirname }).toString().trim();
 // localhost (and its subdomains), 127.0.0.1 or [::1], on any port.
 const LOCAL_ORIGIN =
   /^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
@@ -47,7 +50,10 @@ export default defineConfig(async (_env, argv) => {
     },
     resolve: { extensions: ['...', '.ts', '.tsx', '.jsx'] },
     module: {
+      parser: { 'css/auto': { namedExports: false } },
       rules: [
+        // *.module.css is scoped, any other .css file is global.
+        { test: /\.css$/, type: 'css/auto' },
         {
           test: /\.(j|t)sx?$/,
           exclude: [/node_modules/],
@@ -68,6 +74,7 @@ export default defineConfig(async (_env, argv) => {
     },
     plugins: [
       isDev && new ReactRefreshRspackPlugin(),
+      new rspack.DefinePlugin({ __BUILD_SHA__: JSON.stringify(BUILD_SHA) }),
       // excludeChunks is REQUIRED on a provider: without it the federation
       // remoteEntry chunk gets injected into the standalone HTML and breaks
       // direct serves.
