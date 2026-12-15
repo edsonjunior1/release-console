@@ -1,0 +1,31 @@
+{
+  "name": "@release-console/source",
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {},
+  "private": true,
+  "devDependencies": {
+    "@nx/js": "24.1.1",
+    "@nx/react": "^24.1.1",
+    "@nx/rspack": "24.1.1",
+    "@nx/workspace": "24.1.1",
+    "@rspack/cli": "^2.0.3",
+    "@rspack/core": "^2.0.3",
+    "@rspack/dev-server": "2.0.1",
+    "@rspack/plugin-react-refresh": "^2.0.0",
+    "@swc/helpers": "^0.5.23",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "nx": "24.1.1",
+    "react-refresh": "~0.14.0",
+    "typescript": "~6.0.3",
+    "zephyr-rspack-plugin": "^1.11.0"
+  },
+  "packageManager": "npm@11.12.1",
+  "dependencies": {
+    "@module-federation/enhanced": "^2.4.0",
+    "@module-federation/runtime": "^2.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
