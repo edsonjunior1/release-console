@@ -1,0 +1,35 @@
+.layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+@media (max-width: 50rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e5ea;
+}
+
+.header small {
+  font-family: ui-monospace, monospace;
+  color: #5b6472;
+}
+
+.fallback {
+  border: 1px dashed #b91c1c;
+  border-radius: 8px;
+  background: #fef2f2;
+  padding: 0 1rem 1rem;
+}

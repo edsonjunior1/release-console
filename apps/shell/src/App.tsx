@@ -1,50 +1,27 @@
-import { Component, Suspense, lazy, type ReactNode } from 'react';
+import { lazy } from 'react';
+import { RemoteBoundary } from './RemoteBoundary';
+import { useSelectedService } from './useSelectedService';
+import styles from './App.module.css';
+import './global.css';
 
-// ProviderBoundary catches the lazy() rejection that fires when a provider's
-// remoteEntry.js can't be fetched (provider not running, network error,
-// etc.). Without it any one missing provider unmounts the whole consumer
-// tree. React has no built-in functional error boundary so this is a class.
-// Wrap each <ProviderBoundary> in your router of choice if you need routing.
-class ProviderBoundary extends Component<
-  { children: ReactNode; name: string },
-  { error: Error | null }
-> {
-  state = { error: null as Error | null };
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-  render() {
-    if (this.state.error) {
-      return (
-        <div role="alert">
-          <p>
-            Provider &quot;{this.props.name}&quot; unavailable:{' '}
-            {this.state.error.message}
-          </p>
-        </div>
-      );
-    }
-    return (
-      <Suspense fallback={<p>Loading {this.props.name}...</p>}>
-        {this.props.children}
-      </Suspense>
-    );
-  }
-}
-
-const ProviderReleases = lazy(() => import('releases/App'));
-const ProviderHealth = lazy(() => import('health/App'));
+const Releases = lazy(() => import('releases/App'));
+const Health = lazy(() => import('health/App'));
 
 export function App() {
+  const [serviceId, selectService] = useSelectedService();
+
   return (
-    <main>
-      <h1>shell</h1>
-      <ProviderBoundary name="releases">
-        <ProviderReleases />
-      </ProviderBoundary>
-      <ProviderBoundary name="health">
-        <ProviderHealth />
-      </ProviderBoundary>
+    <main className={styles.layout}>
+      <header className={styles.header}>
+        <h1>Release Console</h1>
+        <small>shell build {__BUILD_SHA__}</small>
+      </header>
+      <RemoteBoundary title="Releases">
+        <Releases selectedServiceId={serviceId} onSelectService={selectService} />
+      </RemoteBoundary>
+      <RemoteBoundary title="Service health">
+        <Health selectedServiceId={serviceId} />
+      </RemoteBoundary>
     </main>
   );
 }

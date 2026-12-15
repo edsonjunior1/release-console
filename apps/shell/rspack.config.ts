@@ -5,6 +5,7 @@ import { rspack } from '@rspack/core';
 import { ModuleFederationPlugin } from '@module-federation/enhanced/rspack';
 import { NxReadySignalPlugin } from '@nx/rspack/ready-signal';
 import { ReactRefreshRspackPlugin } from '@rspack/plugin-react-refresh';
+import { execSync } from 'node:child_process';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +16,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = 8100;
 const NAME = 'shell';
+// Shown in the UI so it is visible which build of each app is loaded.
+const BUILD_SHA = execSync('git rev-parse --short HEAD', { cwd: __dirname }).toString().trim();
 
 // Read mode from the rspack CLI arg (`--mode=development|production`) so the
 // config works the same on Windows + POSIX without depending on a shell
@@ -33,7 +36,10 @@ export default defineConfig(async (_env, argv) => {
     devServer: { port: PORT, historyApiFallback: true, hot: true },
     resolve: { extensions: ['...', '.ts', '.tsx', '.jsx'] },
     module: {
+      parser: { 'css/auto': { namedExports: false } },
       rules: [
+        // *.module.css is scoped, any other .css file is global.
+        { test: /\.css$/, type: 'css/auto' },
         {
           test: /\.(j|t)sx?$/,
           exclude: [/node_modules/],
@@ -54,6 +60,7 @@ export default defineConfig(async (_env, argv) => {
     },
     plugins: [
       isDev && new ReactRefreshRspackPlugin(),
+      new rspack.DefinePlugin({ __BUILD_SHA__: JSON.stringify(BUILD_SHA) }),
       new rspack.HtmlRspackPlugin({ template: './index.html' }),
       new ModuleFederationPlugin({
         name: NAME,
