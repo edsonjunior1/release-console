@@ -35,6 +35,12 @@ export default defineConfig(async (_env, argv) => {
       publicPath: 'auto',
       uniqueName: NAME,
       clean: true,
+      // Zephyr allows stale-while-revalidate on these files. Without a content hash a
+      // browser can combine a new remoteEntry.js with the previous version's chunks.
+      filename: '[name].[contenthash:8].js',
+      chunkFilename: '[name].[contenthash:8].js',
+      cssFilename: '[name].[contenthash:8].css',
+      cssChunkFilename: '[name].[contenthash:8].css',
     },
     devServer: {
       port: PORT,
