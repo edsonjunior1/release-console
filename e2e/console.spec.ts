@@ -30,3 +30,13 @@ test('releases keeps working when health is unavailable', async ({ page }) => {
   await releases.getByRole('button', { name: /payments 2\.8\.0/ }).click();
   await expect(releases.getByText('Partial refunds API')).toBeVisible();
 });
+
+test('health keeps working when releases is unavailable', async ({ page }) => {
+  await page.route('http://localhost:8101/**', (route) => route.abort());
+  await page.goto('/?service=payments');
+
+  await expect(page.getByRole('alert')).toContainText('Releases is unavailable');
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  // The selection still works, because the shell owns it.
+  await expect(page.getByTestId('health').locator('[aria-current]')).toContainText('payments');
+});

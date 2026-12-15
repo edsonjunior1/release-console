@@ -70,15 +70,19 @@ export default defineConfig(async (_env, argv) => {
       new rspack.HtmlRspackPlugin({ template: './index.html' }),
       new ModuleFederationPlugin({
         name: NAME,
-        // Dev URLs. Zephyr replaces them in published builds.
+        // Dev URLs. Zephyr replaces them in published builds. Manifest URLs, as in the
+        // published app, so that local tests fail the same way.
         remotes: {
-          releases: 'releases@http://localhost:8101/remoteEntry.js',
-          health: 'health@http://localhost:8102/remoteEntry.js',
+          releases: 'releases@http://localhost:8101/mf-manifest.json',
+          health: 'health@http://localhost:8102/mf-manifest.json',
         },
         shared: {
           react: { singleton: true, requiredVersion: '^19.0.0' },
           'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
         },
+        // Fetch a remote when it is first rendered, not at startup, so that an
+        // unavailable one cannot leave the page blank. See docs/adr/0002.
+        shareStrategy: 'loaded-first',
         dts: false,
       }),
       new NxReadySignalPlugin(),
