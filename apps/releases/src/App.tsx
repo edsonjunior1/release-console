@@ -31,7 +31,7 @@ export function App({ selectedServiceId, onSelectService }: ReleasesProps) {
   return (
     <section className={styles.panel} data-testid="releases">
       <header className={styles.header}>
-        <h2>Releases</h2>
+        <h2>Releases ({visible.length})</h2>
         <small>build {__BUILD_SHA__}</small>
       </header>
 

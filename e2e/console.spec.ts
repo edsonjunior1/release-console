@@ -40,3 +40,16 @@ test('health keeps working when releases is unavailable', async ({ page }) => {
   // The selection still works, because the shell owns it.
   await expect(page.getByTestId('health').locator('[aria-current]')).toContainText('payments');
 });
+
+test('the releases title counts the visible releases', async ({ page }) => {
+  await page.goto('/');
+  const releases = page.getByTestId('releases');
+  const title = releases.getByRole('heading', { level: 2 });
+  await expect(title).toHaveText('Releases (6)');
+
+  await releases.getByRole('button', { name: 'payments', exact: true }).click();
+  await expect(title).toHaveText('Releases (2)');
+
+  await releases.getByRole('button', { name: 'all', exact: true }).click();
+  await expect(title).toHaveText('Releases (6)');
+});
