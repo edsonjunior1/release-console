@@ -22,3 +22,9 @@ where the same failure was tolerated.
 Shared versions are resolved from what is already loaded. A remote that ships a
 newer React than the shell will use the shell's copy instead of bringing its own
 into the negotiation. This is acceptable while the monorepo keeps one version.
+
+`strictVersion` stays at its default for singletons, `false`: a remote that asks for
+a React version the shell does not satisfy logs a warning and runs anyway. With
+`true`, rolling a remote back to a build from before a major upgrade would make it
+unavailable. The accepted risk is that an incompatible remote misbehaves with no
+sign on screen.
