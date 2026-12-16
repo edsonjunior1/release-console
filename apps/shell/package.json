@@ -25,7 +25,7 @@
     "typescript": "~6.0.3"
   },
   "zephyr:dependencies": {
-    "releases": "workspace:*",
-    "health": "workspace:*"
+    "releases": "releases.release-console.edsonjunior1@production",
+    "health": "health.release-console.edsonjunior1@production"
   }
 }
