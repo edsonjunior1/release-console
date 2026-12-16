@@ -4,7 +4,7 @@ const server = (app: string, url: string) => ({
   command: 'npx rspack serve --mode=development',
   cwd: `apps/${app}`,
   url,
-  reuseExistingServer: true,
+  reuseExistingServer: false,
 });
 
 export default defineConfig({

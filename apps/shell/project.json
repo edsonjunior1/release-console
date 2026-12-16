@@ -15,6 +15,13 @@
         "signal": true
       }
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p tsconfig.json",
+        "cwd": "apps/shell"
+      }
+    },
     "build": {
       "executor": "nx:run-commands",
       "options": {

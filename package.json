@@ -4,6 +4,7 @@
   "license": "MIT",
   "scripts": {
     "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
     "test:e2e": "playwright test"
   },
   "private": true,
