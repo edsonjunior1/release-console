@@ -1,4 +1,4 @@
-import type { Release } from './releases';
+import type { Release } from '../types/release';
 
 export interface ReleaseDay {
   /** YYYY-MM-DD, in UTC. */

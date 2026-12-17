@@ -1,0 +1,31 @@
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.filter button {
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  padding: 0.3125rem 0.625rem;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.filter button:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.filter button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.filter button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

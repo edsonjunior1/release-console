@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { groupByDay } from './groupByDay.ts';
-import type { Release } from './releases';
+import type { Release } from '../types/release';
 
 const release = (id: string, releasedAt: string): Release => ({
   id,

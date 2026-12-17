@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { filterByService } from './filterByService.ts';
-import type { Release } from './releases';
+import type { Release } from '../types/release';
 
 const release = (id: string, serviceId: string, releasedAt: string): Release => ({
   id,

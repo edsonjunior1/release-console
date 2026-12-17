@@ -15,7 +15,8 @@ promoted and rolled back without rebuilding the app that loads it.
 apps/shell          Host. Owns the layout, the selected service and the fallbacks
 apps/releases       Remote. Lists releases, with a filter and details
 apps/health         Remote. Shows the status of each service
-packages/contracts  TypeScript types shared by the three. No runtime code
+packages/contracts  TypeScript types of the props between the shell and the remotes
+packages/ui         Components used by more than one app. Each app bundles its own copy
 ```
 
 - **Remotes do not know each other.** The shell keeps the selected service in the URL
@@ -26,6 +27,25 @@ packages/contracts  TypeScript types shared by the three. No runtime code
 - **You can see what is deployed.** Each app shows the commit it was built from, next to a
   colour made from the first six digits of that commit. When a new version is loaded, the
   colour changes.
+
+### Inside each app
+
+Each app is a single feature, so there is no `features` folder. A folder exists only when an app
+has something to put in it.
+
+```
+src/index.ts, bootstrap.tsx  Entry points. Module Federation needs the two steps
+src/App.tsx                  Root component. In a remote, the only module it exposes
+src/components               Components used by this app, with their styles next to them
+src/hooks                    Custom hooks
+src/utils                    Pure functions, with their tests next to them
+src/data                     Mocked data
+src/types                    Domain types and global declarations
+```
+
+- **Apps never import from each other.** They share code only through `packages`, and ESLint
+  enforces it with the Nx module boundaries rule.
+- **No barrel files.** Imports point at the file that defines the module.
 
 ## Run it locally
 

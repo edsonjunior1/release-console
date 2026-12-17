@@ -1,5 +1,5 @@
 import { Component, Suspense, type ReactNode } from 'react';
-import styles from './App.module.css';
+import styles from './RemoteBoundary.module.css';
 
 interface Props {
   title: string;

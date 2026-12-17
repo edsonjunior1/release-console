@@ -53,3 +53,17 @@ test('the releases title counts the visible releases', async ({ page }) => {
   await releases.getByRole('button', { name: 'all', exact: true }).click();
   await expect(title).toHaveText('Releases (6)');
 });
+
+test('the selection is visible in both remotes', async ({ page }) => {
+  await page.goto('/?service=payments');
+
+  // Styles of the remotes depend on variables defined in another package.
+  await expect(page.getByTestId('health').locator('[aria-current]')).toHaveCSS(
+    'background-color',
+    'rgb(228, 239, 246)',
+  );
+  await expect(page.getByTestId('releases').getByRole('button', { name: 'payments', exact: true })).toHaveCSS(
+    'background-color',
+    'rgb(13, 90, 135)',
+  );
+});

@@ -1,0 +1,27 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.status[data-tone='ok'] {
+  color: var(--rc-ok, #17713f);
+}
+
+.status[data-tone='warn'] {
+  color: var(--rc-warn, #8a5800);
+}
+
+.status[data-tone='bad'] {
+  color: var(--rc-bad, #b0271f);
+}

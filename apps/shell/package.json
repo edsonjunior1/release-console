@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@release-console/contracts": "*",
+    "@release-console/ui": "*",
     "@nx/rspack": "24.1.1",
     "@rspack/cli": "^2.0.3",
     "@rspack/core": "^2.0.3",

@@ -1,0 +1,33 @@
+.panel {
+  /* Tokens come from the shell. The fallbacks keep a remote usable on its own. */
+  /* Components inside a panel read these names, so a rename here must change them too. */
+  --surface: var(--rc-surface, #fff);
+  --ink: var(--rc-ink, #15212d);
+  --ink-muted: var(--rc-ink-muted, #4f5f6e);
+  --line: var(--rc-line, #d7dee5);
+  --accent: var(--rc-accent, #0d5a87);
+  --accent-soft: var(--rc-accent-soft, #e4eff6);
+  --bad: var(--rc-bad, #b0271f);
+
+  /* Layout follows the space the host gives the panel, not the viewport. */
+  container-type: inline-size;
+  color: var(--ink);
+  font:
+    0.9375rem/1.45 system-ui,
+    sans-serif;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+}

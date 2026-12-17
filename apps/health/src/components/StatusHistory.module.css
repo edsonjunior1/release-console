@@ -1,0 +1,20 @@
+.days {
+  display: flex;
+  gap: 2px;
+  height: 1.75rem;
+}
+
+/* Lighter for a normal day and darker for a worse one, so it does not rely on hue. */
+.days > span {
+  flex: 1;
+  border-radius: 1px;
+  background: #9cc7ad;
+}
+
+.days > span[data-status='degraded'] {
+  background: #cf861a;
+}
+
+.days > span[data-status='down'] {
+  background: var(--bad);
+}

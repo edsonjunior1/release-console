@@ -32,6 +32,13 @@
           "ZE_FAIL_BUILD": "true"
         }
       }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --test \"src/**/*.test.ts\"",
+        "cwd": "apps/health"
+      }
     }
   },
   "tags": ["type:app"]

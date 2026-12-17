@@ -55,7 +55,8 @@ export default defineConfig(async (_env, argv) => {
     },
     resolve: { extensions: ['...', '.ts', '.tsx', '.jsx'] },
     module: {
-      parser: { 'css/auto': { namedExports: false } },
+      // Custom properties keep their names, so that components can read the ones of @release-console/ui.
+      parser: { 'css/auto': { namedExports: false, dashedIdents: false } },
       rules: [
         // *.module.css is scoped, any other .css file is global.
         { test: /\.css$/, type: 'css/auto' },
