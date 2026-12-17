@@ -67,3 +67,12 @@ test('the selection is visible in both remotes', async ({ page }) => {
     'rgb(13, 90, 135)',
   );
 });
+
+test('the status summary follows the selected service', async ({ page }) => {
+  await page.goto('/');
+  const summary = page.getByRole('list', { name: 'Releases by status' });
+  await expect(summary.getByRole('listitem')).toHaveText(['4 deployed', '1 in progress', '1 rolled back']);
+
+  await page.getByTestId('releases').getByRole('button', { name: 'payments', exact: true }).click();
+  await expect(summary.getByRole('listitem')).toHaveText(['1 deployed', '1 rolled back']);
+});

@@ -4,6 +4,7 @@ import { Panel } from '@release-console/ui/Panel';
 import { ReleaseDay } from './components/ReleaseDay';
 import { ReleaseItem } from './components/ReleaseItem';
 import { ServiceFilter } from './components/ServiceFilter';
+import { StatusSummary } from './components/StatusSummary';
 import { releases } from './data/releases';
 import { filterByService } from './utils/filterByService';
 import { groupByDay } from './utils/groupByDay';
@@ -23,6 +24,7 @@ export function App({ selectedServiceId, onSelectService }: ReleasesProps) {
 
   return (
     <Panel app="releases" sha={__BUILD_SHA__} title={`Releases (${visible.length})`}>
+      <StatusSummary releases={visible} />
       <ServiceFilter services={SERVICES} selected={serviceId} onSelect={selectService} />
       {visible.length === 0 && <p className={styles.empty}>No releases for {serviceId}.</p>}
       {groupByDay(visible).map(({ day, releases: dayReleases }) => (

@@ -1,13 +1,8 @@
-import { StatusLabel, type StatusTone } from '@release-console/ui/StatusLabel';
-import type { Release, ReleaseStatus } from '../types/release';
+import { StatusLabel } from '@release-console/ui/StatusLabel';
+import type { Release } from '../types/release';
 import { formatTime } from '../utils/formatDate';
+import { STATUS_INFO } from '../utils/statusInfo';
 import styles from './ReleaseItem.module.css';
-
-const STATUS: Record<ReleaseStatus, { label: string; tone: StatusTone }> = {
-  deployed: { label: 'Deployed', tone: 'ok' },
-  'in-progress': { label: 'In progress', tone: 'warn' },
-  'rolled-back': { label: 'Rolled back', tone: 'bad' },
-};
 
 interface ReleaseItemProps {
   release: Release;
@@ -16,7 +11,7 @@ interface ReleaseItemProps {
 }
 
 export function ReleaseItem({ release, open, onToggle }: ReleaseItemProps) {
-  const { label, tone } = STATUS[release.status];
+  const { label, tone } = STATUS_INFO[release.status];
 
   return (
     <li>
