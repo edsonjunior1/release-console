@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReleasesProps, ServiceId } from '@release-console/contracts';
 import { filterByService } from './filterByService';
+import { groupByDay } from './groupByDay';
 import { releases, type ReleaseStatus } from './releases';
 import styles from './App.module.css';
 
@@ -12,11 +13,14 @@ const STATUS_LABEL: Record<ReleaseStatus, string> = {
   'rolled-back': 'Rolled back',
 };
 
-const dateFormat = new Intl.DateTimeFormat('en-US', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'UTC',
-});
+const utcFormat = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' });
+const dayFormat = utcFormat({ month: 'short', day: 'numeric' });
+const weekdayFormat = utcFormat({ weekday: 'long' });
+const timeFormat = utcFormat({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+// The first six digits of a commit are also a colour, so a new build is visible at a glance.
+const BUILD_COLOR = `#${__BUILD_SHA__.slice(0, 6)}`;
 
 // Exposed by the federation plugin as 'releases/App'.
 export function App({ selectedServiceId, onSelectService }: ReleasesProps) {
@@ -32,7 +36,10 @@ export function App({ selectedServiceId, onSelectService }: ReleasesProps) {
     <section className={styles.panel} data-testid="releases">
       <header className={styles.header}>
         <h2>Releases ({visible.length})</h2>
-        <small>build {__BUILD_SHA__}</small>
+        <span className={styles.build}>
+          <span className={styles.swatch} style={{ background: BUILD_COLOR }} aria-hidden="true" />
+          releases {__BUILD_SHA__}
+        </span>
       </header>
 
       <div className={styles.filter} role="group" aria-label="Filter by service">
@@ -48,43 +55,49 @@ export function App({ selectedServiceId, onSelectService }: ReleasesProps) {
         ))}
       </div>
 
-      {visible.length === 0 && <p>No releases for {serviceId}.</p>}
+      {visible.length === 0 && <p className={styles.empty}>No releases for {serviceId}.</p>}
 
-      <ul className={styles.list}>
-        {visible.map((release) => {
-          const open = release.id === openId;
-          return (
-            <li key={release.id}>
-              <button
-                type="button"
-                className={styles.row}
-                aria-expanded={open}
-                onClick={() => setOpenId(open ? undefined : release.id)}
-              >
-                <strong>
-                  {release.serviceId} {release.version}
-                </strong>
-                <span className={styles.status} data-status={release.status}>
-                  {STATUS_LABEL[release.status]}
-                </span>
-                <span className={styles.summary}>{release.summary}</span>
-              </button>
-              {open && (
-                <div className={styles.detail}>
-                  <p>
-                    {release.author} · {dateFormat.format(new Date(release.releasedAt))} UTC
-                  </p>
-                  <ul>
-                    {release.changes.map((change) => (
-                      <li key={change}>{change}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {groupByDay(visible).map(({ day, releases: dayReleases }) => (
+        <div key={day} className={styles.day}>
+          <h3>
+            {dayFormat.format(new Date(day))} <span>{weekdayFormat.format(new Date(day))}</span>
+          </h3>
+          <ul className={styles.list}>
+            {dayReleases.map((release) => {
+              const open = release.id === openId;
+              return (
+                <li key={release.id}>
+                  <button
+                    type="button"
+                    className={styles.row}
+                    aria-expanded={open}
+                    onClick={() => setOpenId(open ? undefined : release.id)}
+                  >
+                    <time dateTime={release.releasedAt} title="UTC">
+                      {timeFormat.format(new Date(release.releasedAt))}
+                    </time>
+                    <strong>
+                      {release.serviceId} {release.version}
+                    </strong>
+                    <span className={styles.summary}>{release.summary}</span>
+                    <span className={styles.author}>{release.author}</span>
+                    <span className={styles.status} data-status={release.status}>
+                      {STATUS_LABEL[release.status]}
+                    </span>
+                  </button>
+                  {open && (
+                    <ul className={styles.detail}>
+                      {release.changes.map((change) => (
+                        <li key={change}>{change}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }
