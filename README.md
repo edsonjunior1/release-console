@@ -1,96 +1,111 @@
-# ReleaseConsole
+# Release Console
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+An internal console that shows recent releases and the health of services. It is a React app
+split into three parts that are built and deployed independently, with
+[Module Federation](https://module-federation.io) and [Zephyr Cloud](https://zephyr-cloud.io).
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+**Live:** https://production-shell-release-console-edsonjunior1-ze.zephyrcloud.app
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+The data is mocked. The point of the project is the delivery: a remote can be published,
+promoted and rolled back without rebuilding the app that loads it.
 
-## Run tasks
+## Architecture
 
-To run tasks with Nx use:
-
-```sh
-npx nx <target> <project-name>
+```
+apps/shell          Host. Owns the layout, the selected service and the fallbacks
+apps/releases       Remote. Lists releases, with a filter and details
+apps/health         Remote. Shows the status of each service
+packages/contracts  TypeScript types shared by the three. No runtime code
 ```
 
-For example:
+- **Remotes do not know each other.** The shell keeps the selected service in the URL
+  (`?service=`) and passes it down as props.
+- **A remote can fail alone.** Each one is loaded when it is first rendered, inside its own
+  error boundary.
+- **A remote works alone.** `releases` and `health` also run without the shell.
+- **You can see what is deployed.** Each app shows the commit it was built from, next to a
+  colour made from the first six digits of that commit. When a new version is loaded, the
+  colour changes.
+
+## Run it locally
+
+Requires Node 22 or later (24 recommended) and Git.
 
 ```sh
-npx nx build myproject
+npm ci
+npx nx run-many -t serve --parallel=3
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+Open http://localhost:8100. The remotes run on ports 8101 and 8102.
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-To install a new plugin you can use the `nx add` command. Here's an example of adding the React plugin:
-```sh
-npx nx add @nx/react
-```
-
-Use the plugin's generator to create new projects. For example, to create a new React app or library:
+## Check it
 
 ```sh
-# Generate an app
-npx nx g @nx/react:app demo
-
-# Generate a library
-npx nx g @nx/react:lib some-lib
+npm run typecheck
+npm test
+npm run test:e2e
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+The end-to-end tests use the installed Google Chrome and start their own servers, so stop the
+ones above first. They cover the selection across remotes, each remote being unavailable, and
+the content hash in file names.
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Deploy it
 
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
+There is no separate deploy command: a production build publishes a new version to Zephyr.
 
 ```sh
-npx nx connect
+npx nx build releases
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+The first build asks you to log in to Zephyr. Build the remotes before the shell. A build that
+cannot publish fails (`ZE_FAIL_BUILD`), instead of only logging the error.
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+**Publishing does not change what users get.** The shell loads each remote from its
+`production` environment, which points at one chosen version:
 
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+```json
+"zephyr:dependencies": {
+  "releases": "releases.release-console.edsonjunior1@production",
+  "health": "health.release-console.edsonjunior1@production"
+}
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Both steps happen in the Zephyr dashboard, in the application's **DevOps** tab:
 
-## Install Nx Console
+- **Promote:** in **Environments**, edit `production`, choose the version in **Value** and select
+  **Publish changes**.
+- **Roll back:** in **Redeployment**, select `production` and then **Redeploy** next to an earlier
+  version.
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+The shell picks up either one on the next load.
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+In a fork, change these two selectors. Zephyr takes the organization and the project from the
+GitHub owner and repository.
 
-## Useful links
+## Problems found after publishing
 
-Learn more:
+Both passed locally and only appeared in the deployed app.
 
-- [Learn more about this workspace setup](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- **One unavailable remote left the page blank.** By default, Module Federation fetches every
+  remote at startup, before React renders, so the error boundary never ran. Remotes now load on
+  first use. See [ADR 2](docs/adr/0002-load-remotes-on-first-use.md).
+- **Browsers could mix two versions of a remote.** File names were the same in every version, so
+  a new entry file could be combined with a cached chunk. File names now include a content hash.
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Trade-offs
+
+- **Module Federation is more than this app needs.** With one team and one release schedule,
+  shared libraries in Nx would be simpler. It pays off when teams need to deploy independently.
+- **Types protect a build, not a combination of versions.** The shell and the remotes are
+  deployed separately, so contract changes are additive only. See
+  [ADR 1](docs/adr/0001-additive-contract-changes.md).
+- **Environments live in the Zephyr dashboard, not in Git.** They are not code reviewed, and the
+  repository does not say which version is live. See
+  [ADR 3](docs/adr/0003-resolve-remotes-through-environments.md).
+
+## Not included
+
+- A `staging` environment, to see the shell and a new remote together before users do.
+- CI. The checks above would run on each pull request, and promotion would stay a manual step.
+- A timeout for a remote that hangs. The fallback only covers one that fails.
