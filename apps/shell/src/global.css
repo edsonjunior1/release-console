@@ -1,6 +1,24 @@
+/*
+ * Design tokens. Remotes read them with a fallback, so they are part of the
+ * contract with the shell: add tokens, never rename or remove one.
+ * See docs/adr/0001-additive-contract-changes.md.
+ */
+:root {
+  --rc-canvas: #edf1f4;
+  --rc-surface: #fff;
+  --rc-ink: #15212d;
+  --rc-ink-muted: #4f5f6e;
+  --rc-line: #d7dee5;
+  --rc-accent: #0d5a87;
+  --rc-accent-soft: #e4eff6;
+  --rc-ok: #17713f;
+  --rc-warn: #8a5800;
+  --rc-bad: #b0271f;
+}
+
 body {
   margin: 0;
-  background: #f7f8fa;
-  color: #1a1f29;
-  font-family: system-ui, sans-serif;
+  background: var(--rc-canvas);
+  color: var(--rc-ink);
+  font: 0.9375rem/1.45 system-ui, sans-serif;
 }

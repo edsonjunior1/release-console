@@ -33,6 +33,10 @@ export class RemoteBoundary extends Component<Props, { failed: boolean }> {
       );
     }
 
-    return <Suspense fallback={<p>Loading {title.toLowerCase()}…</p>}>{children}</Suspense>;
+    return (
+      <Suspense fallback={<p className={styles.loading}>Loading {title.toLowerCase()}…</p>}>
+        {children}
+      </Suspense>
+    );
   }
 }
