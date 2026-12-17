@@ -4,7 +4,7 @@
   "license": "MIT",
   "scripts": {
     "test": "nx run-many -t test",
-    "typecheck": "nx run-many -t typecheck",
+    "typecheck": "nx run-many -t typecheck && tsc --noEmit",
     "test:e2e": "playwright test",
     "lint": "nx exec -- eslint .",
     "format": "prettier --write .",
