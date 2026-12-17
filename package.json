@@ -5,10 +5,15 @@
   "scripts": {
     "test": "nx run-many -t test",
     "typecheck": "nx run-many -t typecheck",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint": "nx exec -- eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "private": true,
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nx/eslint-plugin": "^24.1.1",
     "@nx/js": "24.1.1",
     "@nx/react": "^24.1.1",
     "@nx/rspack": "24.1.1",
@@ -22,9 +27,13 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "nx": "24.1.1",
+    "prettier": "^3.10.3",
     "react-refresh": "~0.14.0",
     "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
     "zephyr-rspack-plugin": "^1.11.0"
   },
   "packageManager": "npm@11.12.1",

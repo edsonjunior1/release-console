@@ -1,0 +1,5 @@
+dist
+.nx
+.local
+test-results
+package-lock.json

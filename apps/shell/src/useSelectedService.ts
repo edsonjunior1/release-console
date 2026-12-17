@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ServiceId } from '@release-console/contracts';
 
 const PARAM = 'service';
-const read = (): ServiceId | undefined =>
-  new URLSearchParams(window.location.search).get(PARAM) || undefined;
+const read = (): ServiceId | undefined => new URLSearchParams(window.location.search).get(PARAM) || undefined;
 
 /**
  * The shell is the only owner of `?service=`. Remotes receive it as props,

@@ -19,8 +19,7 @@ const NAME = 'health';
 // Shown in the UI so it is visible which build of each app is loaded.
 const BUILD_SHA = execSync('git rev-parse --short HEAD', { cwd: __dirname }).toString().trim();
 // localhost (and its subdomains), 127.0.0.1 or [::1], on any port.
-const LOCAL_ORIGIN =
-  /^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
+const LOCAL_ORIGIN = /^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
 
 // Read mode from the rspack CLI arg (`--mode=development|production`) so the
 // config works the same on Windows + POSIX without depending on a shell

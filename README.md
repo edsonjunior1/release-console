@@ -41,6 +41,8 @@ Open http://localhost:8100. The remotes run on ports 8101 and 8102.
 ## Check it
 
 ```sh
+npm run lint
+npm run format:check
 npm run typecheck
 npm test
 npm run test:e2e

@@ -14,9 +14,7 @@
       "readyWhen": {
         "signal": true
       },
-      "dependsOn": [
-        "shell:serve"
-      ]
+      "dependsOn": ["shell:serve"]
     },
     "typecheck": {
       "executor": "nx:run-commands",
@@ -35,5 +33,6 @@
         }
       }
     }
-  }
+  },
+  "tags": ["type:app"]
 }

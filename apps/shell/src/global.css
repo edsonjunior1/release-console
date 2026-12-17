@@ -20,5 +20,7 @@ body {
   margin: 0;
   background: var(--rc-canvas);
   color: var(--rc-ink);
-  font: 0.9375rem/1.45 system-ui, sans-serif;
+  font:
+    0.9375rem/1.45 system-ui,
+    sans-serif;
 }
